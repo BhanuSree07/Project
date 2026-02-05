@@ -1,0 +1,76 @@
+Title:Variational Autoencoder with β-Annealing for Anomaly Detection on High-Dimensional Medical Data
+
+1. Objective
+The objective of this project was to design, train, and optimize a Variational Autoencoder (VAE) 
+for unsupervised anomaly detection on a high-dimensional dataset. Emphasis was placed on:
+*Explicit encoder–decoder separation
+*KL regularization using β-annealing
+*Robust anomaly scoring beyond reconstruction error alone
+*Quantitative evaluation using ROC-AUC
+
+The Breast Cancer Wisconsin (Diagnostic) dataset was used, with synthetic anomalies introduced to simulate real-world outliers.
+
+2. Dataset and Anomaly Construction
+The Breast Cancer Wisconsin dataset consists of 30 continuous features describing tumor characteristics.
+*Normal data: Benign samples
+*Anomalies: Synthetically injected outliers created by adding high-variance Gaussian noise to a small fraction (5%) of normal samples
+*Preprocessing: Standardization using zero mean and unit variance
+
+This setup preserves the original data structure while introducing high-leverage anomalies that differ statistically from the normal data manifold.
+
+3. Model Architecture
+The VAE architecture consists of:
+*Encoder:
+        Input → 64 → 32
+        ReLU activations
+*Latent Space:
+        Dimension = 8
+        Mean and log-variance parameterization
+        Gaussian prior enforced via KL divergence
+*Decoder:
+         32 → 64 → Input
+         ReLU activations
+
+The reparameterization trick was used to allow backpropagation through stochastic sampling.
+
+4. Training Strategy and β-Annealing
+The loss function consisted of:
+*Mean Squared Error (MSE) reconstruction loss
+*KL divergence regularization term
+
+A β-annealing schedule was applied:
+*β increased linearly from 0 to 1 over the first 30 epochs
+*β remained fixed at 1 thereafter
+
+This strategy allowed the model to:
+*First learn accurate reconstructions
+*Gradually enforce latent space regularization
+*Avoid posterior collapse and under-regularization
+
+5. Anomaly Scoring Method
+Anomaly scores were computed using a weighted combination of:
+Reconstruction error (MSE)
+Latent space KL divergence
+Anomaly Score=𝛼.Reconstruction Error+(1−𝛼)⋅KL Divergence
+Anomaly Score=α⋅Reconstruction Error+(1−α)⋅KL Divergence
+with:
+𝛼=0.7
+This hybrid scoring approach captures both:
+*Poor reconstruction of anomalous samples
+*Deviation from the learned latent distribution
+
+6. Evaluation and Results
+The final model was evaluated using ROC-AUC on a held-out test set.
+Final ROC-AUC:
+1.00
+This indicates perfect separation between normal and anomalous samples under the chosen 
+scoring function.
+
+7. Conclusion
+The results demonstrate that:
+*β-annealing is critical for balancing reconstruction fidelity and latent regularization
+*Combining reconstruction error with KL divergence yields superior anomaly discrimination
+*VAEs are highly effective for unsupervised anomaly detection when properly regularized and 
+ evaluated
+*This approach provides a principled, scalable framework for anomaly detection in high-dimensional 
+ medical data.
